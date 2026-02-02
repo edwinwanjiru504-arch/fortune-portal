@@ -1,0 +1,100 @@
+<!DOCTYPE html><html>
+<head>
+<meta charset="UTF-8">
+<title>Fortune University Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;background:#f4f6f9;margin:0}
+header{background:#0b3c5d;color:#fff;padding:15px;text-align:center}
+.container{max-width:1200px;margin:auto;padding:20px}
+.card{background:#fff;padding:20px;border-radius:8px;margin-bottom:20px;box-shadow:0 2px 6px rgba(0,0,0,.1)}
+input,select,button{width:100%;padding:10px;margin:6px 0}
+button{background:#0b3c5d;color:white;border:none}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.box{background:#e8eef3;padding:15px;text-align:center;cursor:pointer}
+.hidden{display:none}
+.page{page-break-after:always}
+.logo{display:flex;gap:10px;align-items:center;justify-content:center}
+.circle{width:45px;height:45px;border-radius:50%;background:#0b3c5d;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}
+a{cursor:pointer;color:#0b3c5d}
+</style>
+</head>
+<body>
+<header>
+<div class="logo"><div class="circle">FU</div><h2>Fortune University Portal</h2></div>
+</header><div class="container"><!-- STUDENT REGISTRATION --><div class="card" id="signup">
+<h3>Student Registration</h3>
+<input id="sname" placeholder="Full Name">
+<select id="course"><option>Computer Science</option><option>Education</option><option>Business</option></select>
+<button onclick="registerStudent()">Register Student</button>
+<p id="regshow"></p>
+</div><!-- STUDENT LOGIN --><div class="card" id="login">
+<h3>Student Login</h3>
+<input id="lreg" placeholder="Registration Number">
+<input id="lpass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<p><a onclick="forgot()">Forgot password?</a></p>
+<p><a onclick="showAdminLogin()">Admin Login</a></p>
+</div><!-- ADMIN LOGIN --><div class="card hidden" id="adminLogin">
+<h3>Admin Login</h3>
+<input id="adminUser" placeholder="Username">
+<input id="adminPass" type="password" placeholder="Password">
+<button onclick="adminLogin()">Login</button>
+<p>Default admin: admin / admin</p>
+</div><!-- STUDENT DASHBOARD --><div class="hidden" id="dash">
+<div class="card"><h3 id="welcome"></h3></div>
+<div class="menu">
+<div class="box" onclick="show('courseReg')">Course Registration</div>
+<div class="box" onclick="show('admission')">Admission Letter</div>
+<div class="box" onclick="show('results')">Results</div>
+<div class="box" onclick="show('fees')">Fee Statement</div>
+<div class="box" onclick="show('gate')">Gate Pass</div>
+<div class="box" onclick="show('exam')">Exam Card</div>
+<div class="box" onclick="logout()">Logout</div>
+</div>
+</div><!-- ADMIN DASHBOARD --><div class="hidden" id="adminDash">
+<div class="card"><h3>Admin Dashboard</h3></div>
+<div class="card">
+<input id="aregno" placeholder="Student Reg">
+<input id="abal" placeholder="Fee Balance">
+<input id="aresult" placeholder="Result Summary">
+<button onclick="saveAdmin()">Save Student Data</button>
+<button onclick="logout()">Logout</button>
+</div>
+</div><!-- STUDENT PAGES --><div class="card hidden" id="courseReg"><button onclick="print()">Download PDF</button><p>Registered Course: <span id="scourse"></span></p></div><div class="card hidden" id="admission"><button onclick="print()">Download PDF</button><div class="page"><h2>FORTUNE UNIVERSITY</h2><p>Name: <span id="aname"></span></p><p>Reg: <span id="areg"></span></p><p>Course: <span id="acourse"></span></p><p>Joining Instructions: Bring certificates, photos, pay 50% fees.</p></div><div class="page"><p>Requirements: Laptop, stationery, medical form.</p></div></div><div class="card hidden" id="results"><button onclick="print()">Download PDF</button><h3>Results</h3><p id="res"></p></div>
+<div class="card hidden" id="fees"><button onclick="print()">Download PDF</button><h3>Fee Statement</h3><p id="bal"></p></div>
+<div class="card hidden" id="gate"><button onclick="print()">Download PDF</button><h3>Gate Pass</h3><p>Status: CLEARED</p></div>
+<div class="card hidden" id="exam"><button onclick="print()">Download PDF</button><h3>Exam Card</h3><p>Semester 1 – 2026</p></div></div><script>
+let students=JSON.parse(localStorage.getItem('students')||'{}');
+let current='';
+
+function gen(){return 'CB1/'+Math.floor(1000+Math.random()*9000)+'/26';}
+
+function registerStudent(){
+let n=sname.value;let c=course.value;let r=gen();
+students[r]={name:n,course:c,pass:'1234',balance:'',result:''};
+localStorage.setItem('students',JSON.stringify(students));
+regshow.innerHTML='Registered! Reg No: '+r+' Default password:1234';
+}
+
+function login(){
+let r=lreg.value;let p=lpass.value;
+if(students[r]&&students[r].pass==p){current=r;dash.classList.remove('hidden');login.classList.add('hidden');signup.classList.add('hidden');adminLogin.classList.add('hidden');welcome.innerText='Welcome '+students[r].name;
+scourse.innerText=students[r].course;
+aname.innerText=students[r].name;areg.innerText=r;acourse.innerText=students[r].course;
+bal.innerText='Balance: '+(students[r].balance||'Not set');
+res.innerText=students[r].result||'Not uploaded';
+}else alert('Invalid login');}
+
+function forgot(){let r=prompt('Enter Reg');if(students[r]){students[r].pass=r;localStorage.setItem('students',JSON.stringify(students));alert('Password reset to Reg Number');}}
+
+function showAdminLogin(){login.classList.add('hidden');signup.classList.add('hidden');adminLogin.classList.remove('hidden');}
+
+function adminLogin(){if(adminUser.value==='admin'&&adminPass.value==='admin'){adminDash.classList.remove('hidden');adminLogin.classList.add('hidden');}else alert('Wrong admin login');}
+
+function saveAdmin(){let r=aregno.value;if(students[r]){students[r].balance=abal.value;students[r].result=aresult.value;localStorage.setItem('students',JSON.stringify(students));alert('Saved');}}
+
+function show(id){document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));dash.classList.remove('hidden');document.getElementById(id).classList.remove('hidden');}
+function logout(){location.reload();}
+</script></body>
+</html>
